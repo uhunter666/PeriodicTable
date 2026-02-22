@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>聚变 — 原子建构</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== SCREEN 1: 标题页 ===== -->
+  <div id="screen-title" class="screen active">
+    <div class="stars-bg"></div>
+    <div class="title-container">
+      <h1 class="game-title">聚变</h1>
+      <p class="game-subtitle">从氢到鿫，亲手建构118种元素的原子</p>
+
+      <div class="stage-preview">
+        <div class="stage-badge stage1-badge">
+          <span class="badge-num">阶段一</span>
+          <span class="badge-name">恒星聚变</span>
+          <span class="badge-range">H → Fe（1~26）</span>
+        </div>
+        <div class="stage-arrow">→</div>
+        <div class="stage-badge stage2-badge">
+          <span class="badge-num">阶段二</span>
+          <span class="badge-name">超新星中子俘获</span>
+          <span class="badge-range">Co → U（27~92）</span>
+        </div>
+        <div class="stage-arrow">→</div>
+        <div class="stage-badge stage3-badge">
+          <span class="badge-num">阶段三</span>
+          <span class="badge-name">粒子加速器合成</span>
+          <span class="badge-range">Np → Og（93~118）</span>
+        </div>
+      </div>
+
+      <div class="how-to-play">
+        <p>画面显示原子核，<strong>点击壳层圆环</strong>逐个放入电子</p>
+        <p>右键壳层可移除；放好后点击<strong>完成放置</strong>验证</p>
+        <p class="lives-info">你有 ♥ ♥ ♥ 三条命，每次分布错误扣一命</p>
+        <p>凑齐 2 个同种原子后自动触发聚变，解锁下一元素！</p>
+      </div>
+
+      <button id="btn-start" class="btn-primary">开始游戏</button>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 2: 主游戏界面 ===== -->
+  <div id="screen-game" class="screen" data-stage="1">
+
+    <!-- HUD 顶部信息栏 -->
+    <header class="game-hud">
+      <div class="hud-stage-label">
+        <span id="hud-stage-icon">⭐</span>
+        <span id="hud-stage-name">恒星聚变</span>
+      </div>
+      <div class="hud-progress">
+        <div class="progress-bar-outer">
+          <div id="progress-bar-fill" class="progress-bar-fill"></div>
+        </div>
+        <span id="progress-label">0 / 118</span>
+      </div>
+      <div class="hud-lives">
+        <span class="heart" id="heart-1">♥</span>
+        <span class="heart" id="heart-2">♥</span>
+        <span class="heart" id="heart-3">♥</span>
+      </div>
+    </header>
+
+    <!-- 原子建构主体 -->
+    <div class="atom-builder-layout">
+
+      <!-- 顶部信息行：元素卡片 + 科学知识 + 聚变炉 -->
+      <div class="atom-meta-row">
+        <div class="element-mini-card">
+          <span id="atom-z-num" class="atom-z-num">1</span>
+          <span id="atom-symbol-big" class="atom-symbol-big">H</span>
+          <span id="atom-name-cn" class="atom-name-cn">氢</span>
+          <span id="atom-mass" class="atom-mass">1.008</span>
+        </div>
+        <p id="atom-fact" class="atom-fact"></p>
+        <div class="fusion-pool">
+          <p class="pool-title">聚变炉</p>
+          <div id="pool-slots" class="pool-slots"></div>
+          <p id="pool-label" class="pool-label">再收集 2 个</p>
+        </div>
+      </div>
+
+      <!-- SVG 原子图 -->
+      <div class="atom-canvas-wrapper">
+        <svg id="atom-svg" viewBox="0 0 340 340"
+             xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <!-- 壳层状态条 -->
+      <div id="shell-info-row" class="shell-info-row"></div>
+
+      <!-- 完成按钮 + 反馈 -->
+      <button id="btn-confirm-atom" class="btn-confirm-atom">完成放置 ↵</button>
+      <div id="atom-feedback" class="atom-feedback hidden"></div>
+
+    </div>
+
+    <!-- 元素档案弹出（答对后3秒展示，自动消失） -->
+    <div id="fact-overlay" class="fact-overlay hidden">
+      <div class="fact-card">
+        <div class="fact-card-header">
+          <span id="fact-overlay-z" class="fact-z">1</span>
+          <span id="fact-overlay-symbol" class="fact-symbol">H</span>
+          <span id="fact-overlay-name" class="fact-name">氢</span>
+        </div>
+        <p id="fact-overlay-fact" class="fact-text"></p>
+        <div class="fact-bar"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== SCREEN 3: 阶段过渡动画 ===== -->
+  <div id="screen-transition" class="screen hidden" data-transition="">
+    <div class="transition-bg-layer"></div>
+    <div class="transition-content">
+      <div id="transition-icon" class="transition-icon">💥</div>
+      <h2 id="transition-title" class="transition-title">超新星爆炸</h2>
+      <p id="transition-body" class="transition-body"></p>
+
+      <div class="transition-showcase">
+        <div class="mini-card" id="trans-from-card">
+          <div class="mini-z" id="trans-from-z"></div>
+          <div class="mini-symbol" id="trans-from-symbol"></div>
+          <div class="mini-name" id="trans-from-name"></div>
+        </div>
+        <div class="transition-arrow-big">⟶</div>
+        <div class="mini-card next-stage" id="trans-to-card">
+          <div class="mini-z" id="trans-to-z"></div>
+          <div class="mini-symbol" id="trans-to-symbol"></div>
+          <div class="mini-name" id="trans-to-name"></div>
+        </div>
+      </div>
+
+      <button id="btn-continue" class="btn-primary">继续探索 →</button>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 4: 游戏结束 ===== -->
+  <div id="screen-gameover" class="screen hidden">
+    <div class="overlay-content">
+      <div class="gameover-icon">💀</div>
+      <h2 class="gameover-title">游戏结束</h2>
+      <p class="gameover-subtitle">你成功建构了 <span id="go-element-z" class="highlight-z"></span> 种元素</p>
+
+      <div class="mini-card go-card">
+        <div class="mini-z" id="go-z"></div>
+        <div class="mini-symbol" id="go-symbol"></div>
+        <div class="mini-name" id="go-name"></div>
+      </div>
+
+      <div class="progress-summary">
+        <div class="summary-bar-outer">
+          <div id="summary-bar-fill" class="summary-bar-fill"></div>
+        </div>
+        <p id="summary-pct" class="summary-pct"></p>
+      </div>
+
+      <button id="btn-restart" class="btn-primary">重新开始</button>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 5: 胜利页面 ===== -->
+  <div id="screen-victory" class="screen hidden">
+    <div id="fireworks-container" class="fireworks-container"></div>
+    <div class="victory-content">
+      <h2 class="victory-title">聚变完成！</h2>
+      <p class="victory-subtitle">你已建构全部 118 种元素的原子</p>
+
+      <div class="element-card victory-card">
+        <div class="card-atomic-number">118</div>
+        <div class="card-symbol" style="color:#00FF88;">Og</div>
+        <div class="card-name-cn">鿫</div>
+        <div class="card-mass">(294)</div>
+        <div class="card-divider"></div>
+        <div class="card-fact">目前已知最重的元素，以核物理学家奥加涅相命名，半衰期约0.7毫秒。</div>
+      </div>
+
+      <blockquote class="victory-quote">
+        "从宇宙大爆炸中的氢，<br>到实验室里诞生的鿫——<br>这就是元素的旅程。"
+      </blockquote>
+
+      <button id="btn-play-again" class="btn-primary">再玩一次</button>
+    </div>
+  </div>
+
+  <script src="elements.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
